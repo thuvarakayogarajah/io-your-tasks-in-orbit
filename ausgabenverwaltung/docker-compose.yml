@@ -16,7 +16,7 @@ services:
       DATABASE_URL: postgresql://expense-tracker:${POSTGRES_PASSWORD:-changeme}@db:5432/expense-tracker
       LOG_LEVEL: INFO
       # Safe to run several workers here: Postgres holds the shared state.
-      GUNICORN_WORKERS: 2
+      GUNICORN_WORKERS: 1
     depends_on:
       db:
         # Without this condition web starts before Postgres accepts connections.
@@ -39,5 +39,32 @@ services:
       retries: 10
     restart: unless-stopped
 
+  prometheus:
+    image: prom/prometheus:v3.5.1
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - web
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.3.1
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?}
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
 volumes:
   db-data:
+  prometheus-data:
+  grafana-data:

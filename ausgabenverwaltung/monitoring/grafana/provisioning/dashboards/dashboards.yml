@@ -1,0 +1,19 @@
+# Grafana lädt beim Start jedes *.json-Dashboard aus dem angegebenen Pfad
+# und prüft ihn alle 10 Sekunden auf Änderungen.
+# https://grafana.com/docs/grafana/latest/administration/provisioning/#dashboards
+
+apiVersion: 1
+
+providers:
+  - name: Ausgabenverwaltung
+    orgId: 1
+    type: file
+    disableDeletion: false
+    editable: true
+    updateIntervalSeconds: 10
+    # Änderungen im Grafana-Editor sind erlaubt. Damit sie bleiben, das
+    # Dashboard danach als JSON exportieren und diese Datei im Repo ersetzen.
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/dashboards
+      foldersFromFilesStructure: false
