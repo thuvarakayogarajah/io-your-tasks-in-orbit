@@ -1,0 +1,18 @@
+# Grafana-Datenquelle, beim Start automatisch angelegt (Provisioning).
+# https://grafana.com/docs/grafana/latest/administration/provisioning/#data-sources
+#
+# Die feste uid "prometheus" erlaubt dem Dashboard, die Datenquelle ohne
+# manuelle Auswahl zu referenzieren.
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    # Service-Name aus docker-compose.yml. localhost:9090 wäre hier falsch:
+    # Aus dem Grafana-Container zeigt localhost auf Grafana selbst.
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true

@@ -1,0 +1,53 @@
+# Alarmregeln für den Expense Tracker.
+# Alle Regeln alarmieren auf SYMPTOME, die Nutzer bemerken (nicht erreichbar,
+# Serverfehler, langsame Antworten), nicht auf interne Ursachen wie CPU-Last.
+# https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/
+#
+# Was bei welchem Alarm zu tun ist, steht im Runbook in MONITORING.md.
+
+groups:
+  - name: ausgabenverwaltung
+    rules:
+      # Prometheus kann die App gar nicht mehr abfragen: Prozess abgestürzt,
+      # Container gestoppt oder Netzwerk unterbrochen. "up" erzeugt Prometheus
+      # für jedes Target selbst.
+      - alert: ExpenseTrackerDown
+        expr: up{job="ausgabenverwaltung"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Expense Tracker ist nicht erreichbar"
+          description: "Prometheus kann {{ $labels.instance }} seit mehr als 1 Minute nicht abfragen."
+
+      # Mehr als 5 % der Requests enden in einem Serverfehler (5xx), über
+      # 5 Minuten gemittelt. 4xx sind Fehler des Clients und zählen nicht.
+      # Ohne Traffic sind beide Summen 0, das Ergebnis ist NaN und der Alarm
+      # bleibt still – gewollt.
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(flask_http_request_total{status=~"5.."}[5m]))
+            /
+          sum(rate(flask_http_request_total[5m]))
+            > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Hohe 5xx-Fehlerrate beim Expense Tracker"
+          description: "{{ $value | humanizePercentage }} der Requests endeten in den letzten 5 Minuten mit 5xx (Schwelle 5 %)."
+
+      # 95 % der Requests sollen schneller als 1 Sekunde sein. Das Quantil wird
+      # aus den Histogramm-Buckets geschätzt und ist daher eine Näherung.
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(flask_http_request_duration_seconds_bucket[5m]))
+          ) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Hohe p95-Latenz beim Expense Tracker"
+          description: "Die p95-Latenz liegt seit 5 Minuten bei {{ $value | humanizeDuration }} (Schwelle 1 s)."
