@@ -1,5 +1,5 @@
 
-¨<!--
+<!--
   Hinweis zur Erstellung: Bei der Erstellung bzw Strukturierung dieses Dokuments wurde KI
   (Claude, Anthropic) als Hilfsmittel eingesetzt. Inhalte, Werte und Befehle
   wurden von mir am eigenen Setup geprüft.
@@ -15,8 +15,8 @@ aktualisiert wird.
 
 | Datei | Zweck |
 |---|---|
-| `kind-config.yaml` | kind-Cluster: 1 Control-Plane, 2 Worker, Port 30080 zum Host. **Kein** Kubernetes-Manifest – wird nur von `kind` gelesen. |
-| `namespace.yaml` | Namespace `ausgabenverwaltung` für alle Objekte |
+| `../kind-config.yaml` | kind-Cluster: 1 Control-Plane, 2 Worker, Port 30080 zum Host. **Kein** Kubernetes-Manifest – wird nur von `kind` gelesen. |
+| `00-namespace.yaml` | Namespace `ausgabenverwaltung` für alle Objekte. `00-`, weil `kubectl` die Dateien alphabetisch anwendet und der Namespace zuerst existieren muss. |
 | `configmap.yaml` | Nicht-geheime Konfiguration (`APP_VERSION`, `LOG_LEVEL`) |
 | `deployment.yaml` | 2 Replikate, Rolling Update (`maxSurge: 1`, `maxUnavailable: 0`), Probes, Ressourcen, Security-Context |
 | `service.yaml` | ClusterIP-Service (Port 80 → Container-Port 8000) |
@@ -45,7 +45,7 @@ Installation unter macOS: `brew install kind kubectl`.
 Alle Befehle aus dem Ordner `ausgabenverwaltung/`:
 
 ```bash
-kind create cluster --config k8s/kind-config.yaml
+kind create cluster --config kind-config.yaml
 kubectl config current-context   # erwartet: kind-ausgabenverwaltung
 kubectl get nodes                # erwartet: 3 Knoten, alle Ready
 ```
@@ -62,14 +62,8 @@ kind load docker-image ausgabenverwaltung:local --name ausgabenverwaltung
 
 ## D. Manifeste anwenden
 
-Die Dateien einzeln angeben – **nicht** `kubectl apply -f k8s/`, sonst versucht
-`kubectl` auch `kind-config.yaml` anzuwenden und bricht mit
-`no matches for kind "Cluster"` ab.
-
 ```bash
-kubectl apply -f k8s/namespace.yaml
-kubectl apply -f k8s/configmap.yaml -f k8s/deployment.yaml \
-              -f k8s/service.yaml -f k8s/service-nodeport.yaml
+kubectl apply -f k8s/
 kubectl -n ausgabenverwaltung rollout status deployment/ausgabenverwaltung
 ```
 
@@ -145,7 +139,6 @@ kind delete cluster --name ausgabenverwaltung
 | Symptom | Ursache | Lösung |
 |---|---|---|
 | `ErrImagePull` / `ImagePullBackOff` | Image nicht in den Cluster geladen | `kind load docker-image … --name ausgabenverwaltung` |
-| `no matches for kind "Cluster"` | `kubectl apply -f k8s/` wendet auch `kind-config.yaml` an | Manifeste einzeln angeben (siehe D) |
 | `node(s) already exist for a cluster` | Cluster existiert bereits | weiterverwenden oder `kind delete cluster --name ausgabenverwaltung` |
 | `CrashLoopBackOff` | z. B. kein beschreibbares `/tmp` bei `readOnlyRootFilesystem` | `kubectl -n ausgabenverwaltung logs <pod> --previous` lesen |
 | `curl` auf 30080 hängt | Selector passt nicht oder Pods nicht Ready | `kubectl -n ausgabenverwaltung get endpoints` prüfen |
