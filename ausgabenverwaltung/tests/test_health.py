@@ -22,3 +22,9 @@ def test_ready_reports_unavailable_database(app, client, monkeypatch):
     response = client.get("/ready")
     assert response.status_code == 503
     assert response.get_json() == {"status": "unavailable"}
+
+
+def test_index_shows_start_page(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert b"Ausgabenverwaltung" in response.data
