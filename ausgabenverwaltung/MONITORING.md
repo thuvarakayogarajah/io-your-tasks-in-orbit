@@ -81,6 +81,18 @@ If the error rate panel shows "No data", no 5xx error has occurred yet.
 2. Compare it with the request rate: has the load increased?
 3. `docker stats`: is CPU or memory at its limit?
 
+## Security scan
+
+CI scans the container image with Trivy on every pull request and on every push
+to `main`.
+
+- **Threshold:** The build fails on HIGH or CRITICAL vulnerabilities that have a fix.
+- **Why ignore unfixed ones?** We cannot resolve them by updating, so they would
+  block every merge. They still appear in the full report.
+- **Report:** GitHub Actions run, artifact `trivy-report`.
+- **If the scan fails:** Update the base image or the affected package, then
+  rebuild. Do not lower the threshold.
+
 ## Known limitations
 
 - **Only one Gunicorn worker:** Each worker keeps its own counters. With several

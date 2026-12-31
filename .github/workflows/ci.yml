@@ -93,3 +93,28 @@ jobs:
 
       - name: Build container image
         run: docker build --build-arg APP_VERSION=ci-${{ github.sha }} -t ausgabenverwaltung:ci .
+            # Full report including unfixed findings. Never fails the build.
+      - name: Trivy report
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ausgabenverwaltung:ci
+          format: table
+          output: trivy-report.txt
+          exit-code: "0"
+
+      - name: Upload Trivy report
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: trivy-report.txt
+          if-no-files-found: error
+
+      # Gate: fails on HIGH or CRITICAL findings that have a fix.
+      - name: Trivy gate
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ausgabenverwaltung:ci
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
