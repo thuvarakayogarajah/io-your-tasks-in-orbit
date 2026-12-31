@@ -28,13 +28,13 @@ Diese Deployment-Dokumentation beschreibt die Schritte, um die Anwendung `expens
   curl --version     # erwartet: curl 7.x oder 8.x
   ```
   Ist die Python-Version älter als 3.12, zuerst Python 3.12 installieren (macOS: `brew install python@3.12`) und in Teil B `python3.12` statt `python3` verwenden.
-- Zugriff/Rechte: Lesezugriff auf das Repository `thuvarakayogarajah/devops-portfolio`; für das Deployment ein Render-Konto, dem Zugriff auf dieses Repository gewährt wurde.
+- Zugriff/Rechte: Lesezugriff auf das Repository `thuvarakayogarajah/io-your-tasks-in-orbit`; für das Deployment ein Render-Konto, dem Zugriff auf dieses Repository gewährt wurde.
 
 ## B. Lokale Installation
 
 ```bash
-git clone https://github.com/thuvarakayogarajah/devops-portfolio.git
-cd devops-portfolio/ausgabenverwaltung
+git clone https://github.com/thuvarakayogarajah/io-your-tasks-in-orbit.git
+cd io-your-tasks-in-orbit/ausgabenverwaltung
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 make run
@@ -69,13 +69,13 @@ Lokal ist keine `APP_VERSION` gesetzt, daher erscheint der Standardwert `0.0.0-d
 
 ## D. Deployment-Schritte (Render)
 
-**Hauptpfad: Render-Dashboard.** (Ein Blueprint/`render.yaml` wird nicht verwendet.)
+**Hauptpfad: Render-Dashboard.** Die Konfiguration steht zusätzlich als Code in [`render.yaml`](../render.yaml). Der bestehende Dienst wurde im Dashboard erstellt und ist nicht mit einem Blueprint verknüpft. Änderungen deshalb an beiden Orten nachführen.
 
 ### D1. Einmalige Einrichtung – Web Service anlegen
 
 1. Auf https://dashboard.render.com anmelden (mit GitHub).
 2. Oben rechts auf **New** → **Web Service** klicken.
-3. Als Git Provider **GitHub** wählen und das Repository `thuvarakayogarajah/devops-portfolio` auswählen. Erscheint es nicht in der Liste: **Configure GitHub App** klicken und Render Zugriff auf das Repository geben.
+3. Als Git Provider **GitHub** wählen und das Repository `thuvarakayogarajah/io-your-tasks-in-orbit` auswählen. Erscheint es nicht in der Liste: **Configure GitHub App** klicken und Render Zugriff auf das Repository geben.
 4. Auf **Connect** klicken.
 
 ### D2. Service konfigurieren
@@ -115,7 +115,7 @@ Lokal ist keine `APP_VERSION` gesetzt, daher erscheint der Standardwert `0.0.0-d
 
 ### D4. Wiederkehrendes Deployment
 
-Jeder Push auf den Branch `main` löst automatisch ein neues Deployment aus (Auto-Deploy). Vor einem Release `APP_VERSION` unter **Environment** erhöhen, damit der neue Stand in `/health` sichtbar ist. Manuell: **Manual Deploy** → **Deploy latest commit**.
+Jeder Push auf den Branch `main` löst ein neues Deployment aus, sobald die CI grün ist (Auto-Deploy: «After CI Checks Pass»). Vor einem Release `APP_VERSION` unter **Environment** erhöhen, damit der neue Stand in `/health` sichtbar ist. Manuell: **Manual Deploy** → **Deploy latest commit**.
 
 ## E. Verifikation nach dem Deploy
 
@@ -181,7 +181,7 @@ Es dürfen keine Fehlermeldungen (`Traceback`, `ERROR`) und keine geheimen Werte
 | Symptom | Ursache | Lösung |
 |---|---|---|
 | Deploy hängt, Log zeigt „No open ports detected" | Render erwartet Port 10000, der Container hört auf 8000 | Unter **Environment** `PORT=8000` setzen und neu deployen |
-| Deploy wird nie „live", Health Check schlägt fehl | Health Check Path steht auf `/ready`; ohne Datenbank antwortet `/ready` nicht erfolgreich | Unter **Settings → Health Check Path** auf `/health` umstellen |
+| Deploy wird nie „live", Health Check schlägt fehl | Health Check Path steht auf `/ready`, und die in `DATABASE_URL` angegebene Datenbank ist nicht erreichbar | Unter **Settings → Health Check Path** auf `/health` umstellen und die Datenbank prüfen |
 | Erster Aufruf dauert 30–60 s oder läuft in einen Timeout | Cold Start: Free-Tier-Service schläft nach 15 min Inaktivität | Kein Ausfall; kurz warten und erneut aufrufen |
 | `GET`/`DELETE /api/expenses/<ID>` liefert zufällig `404`, obwohl die Ausgabe gerade angelegt wurde | Mehrere Gunicorn-Worker ohne Datenbank: jeder Worker hat seinen eigenen In-Memory-Speicher | `GUNICORN_WORKERS=1` setzen oder eine Datenbank (`DATABASE_URL`) anbinden |
 | `POST /api/expenses` liefert `400` mit Fehlermeldung | Ungültige Eingabe, z. B. Kategorie nicht erlaubt oder Datum nicht im Format `JJJJ-MM-TT` | Erlaubte Kategorie verwenden (siehe Teil E) und Datum als `2026-11-28` angeben |
@@ -189,5 +189,5 @@ Es dürfen keine Fehlermeldungen (`Traceback`, `ERROR`) und keine geheimen Werte
 ## H. Kontakt und Eskalation
 
 - **Service-Owner:** Thuvaraka Yogarajah (Entwicklung und Betrieb)
-- **Kommunikationsweg:** GitHub Issues im Repository `thuvarakayogarajah/devops-portfolio`
-- **Eskalation:** Ist ein Problem nach **30 Minuten** nicht gelöst, Eskalation an `<DevOps-Lead / Kursleitung – Name, Kontakt>`
+- **Kommunikationsweg:** GitHub Issues im Repository `thuvarakayogarajah/io-your-tasks-in-orbit`
+- **Eskalation:** Ist ein Problem nach **30 Minuten** nicht gelöst, zuerst https://status.render.com prüfen, danach den Render-Support über das Dashboard kontaktieren.
