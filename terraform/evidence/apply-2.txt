@@ -1,0 +1,14 @@
+docker_image.app: Refreshing state... [id=sha256:bdefb76443c991235889dd10c3385aa05974d6f51e7f6e9b86ddfc22d709968eausgabenverwaltung:local]
+docker_container.app: Refreshing state... [id=58931e505683e739487e53311f3a92904283fed4b3bb629d0b661ba41908c384]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+container_name = "ausgabenverwaltung-tf"
+url = "http://localhost:8081"
