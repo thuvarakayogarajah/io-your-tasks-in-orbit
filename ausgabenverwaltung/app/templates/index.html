@@ -1,11 +1,59 @@
 <!doctype html>
-<html lang="de">
-  <head>
-    <meta charset="utf-8">
-    <title>expense-tracker</title>
-  </head>
-  <body>
-    <h1>Ausgabenverwaltung</h1>
-    <p>Version {{ version }}</p>
-  </body>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Expense Tracker · Ausgabenverwaltung</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header>
+    <h1><img src="{{ url_for('static', filename='icon.svg') }}" alt="" width="40" height="40">Expense Tracker</h1>
+    <nav aria-label="Monat wählen">
+      <button id="previous" aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <strong id="month" aria-live="polite"></strong>
+      <button id="next" aria-label="Nächster Monat"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    </nav>
+  </header>
+  <main>
+    <p id="message" role="alert"></p>
+    <section class="overview" aria-label="Monatsübersicht">
+      <div class="balance">
+        <div>
+          <h2>Monatsausgaben</h2>
+          <p class="amount"><span id="total">—</span><span id="cents"></span></p>
+          <p>CHF</p>
+          <p id="count"></p>
+        </div>
+        <svg id="chart" viewBox="-160 -160 320 320" role="img"></svg>
+      </div>
+      <div class="breakdown">
+        <h2>Nach Kategorie</h2>
+        <ul id="categories"></ul>
+      </div>
+    </section>
+    <section class="entry">
+      <h2>Neue Ausgabe</h2>
+      <form id="expense-form">
+        <label>Betrag in CHF
+          <input id="amount" type="number" placeholder="0.00" inputmode="decimal" min="0.01" max="999999.99" step="0.01" required>
+        </label>
+        <label>Kategorie<select id="category"></select></label>
+        <label>Datum<input id="date" type="date" required></label>
+        <button type="submit"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Hinzufügen</button>
+      </form>
+    </section>
+    <section class="ledger">
+      <div class="toolbar">
+        <h2>Ausgaben</h2>
+        <select id="filter" aria-label="Ausgaben nach Kategorie filtern"><option value="">Alle Kategorien</option></select>
+      </div>
+      <ul id="expenses"></ul>
+      <p id="empty" hidden></p>
+    </section>
+  </main>
+  <footer>Version {{ version }} · In der Online-Demo werden die Daten nicht dauerhaft gespeichert.</footer>
+</body>
 </html>
