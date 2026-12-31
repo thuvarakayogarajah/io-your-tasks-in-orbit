@@ -22,8 +22,8 @@ spec:
     rollingUpdate:
       # At most 1 pod ABOVE the desired count during an update ...
       maxSurge: 1
-      # ... and never fewer than the desired count available. Together with the
-      # readinessProbe this loses zero requests during the update.
+            # ... and never fewer than the desired count available. Zero downtime also
+      # needs the readinessProbe and the preStop delay below.
       maxUnavailable: 0
   template:
     metadata:
@@ -53,6 +53,12 @@ spec:
             # otherwise /ready fails and no pod becomes Ready.
             # - secretRef:
             #     name: ausgabenverwaltung-secret
+          lifecycle:
+            preStop:
+              # Keep serving for 5 s after termination starts, so the Service
+              # can stop routing to this pod before gunicorn shuts down.
+              sleep:
+                seconds: 5
           livenessProbe:
             # Liveness == "is the process still alive?". /health does NOT check
             # the database -- otherwise a slow DB would trigger a restart loop
