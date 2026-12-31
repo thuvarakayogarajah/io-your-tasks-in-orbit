@@ -28,3 +28,9 @@ def test_index_shows_start_page(client):
     response = client.get("/")
     assert response.status_code == 200
     assert b"Ausgabenverwaltung" in response.data
+    assert b'id="expense-form"' in response.data
+
+
+def test_index_assets_are_served(client):
+    for name in ("style.css", "app.js", "icon.svg", "oxanium.woff2"):
+        assert client.get(f"/static/{name}").status_code == 200
