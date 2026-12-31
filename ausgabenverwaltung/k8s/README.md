@@ -116,9 +116,22 @@ ausgabenverwaltung-8649df85c7-v24ts   1/1     Running   ausgabenverwaltung-worke
    ```
 
 Erwartet: In der Schleife wechselt die Version von `1.0.0` auf `2.0.0`, und **jede**
-Zeile zeigt `[200]`. Grund: Ein neuer Pod bekommt erst Verkehr, wenn `/ready`
-antwortet, und wegen `maxUnavailable: 0` wird kein alter Pod beendet, bevor ein
-neuer bereit ist.
+Zeile zeigt `[200]`. Dafür braucht es drei Einstellungen:
+
+- `readinessProbe`: Ein neuer Pod bekommt erst Verkehr, wenn `/ready` antwortet.
+- `maxUnavailable: 0`: Ein alter Pod wird erst beendet, wenn ein neuer bereit ist.
+- `preStop` (5 s): Der alte Pod antwortet weiter, bis der Service keine Anfragen
+  mehr an ihn schickt.
+
+**Nachweise** (kind, 2 Replikate):
+
+| Test | Anfragen | Fehler |
+|---|---|---|
+| [ohne `preStop`](../docs/screenshots/week-08/rolling-update-vorher.txt) | 226 | 2 |
+| [mit `preStop`](../docs/screenshots/week-08/rolling-update.txt) | 233 | 0 |
+
+Weitere Belege: [Pods](../docs/screenshots/week-08/pods.txt) ·
+[Rollout-Status](../docs/screenshots/week-08/rollout-status.txt)
 
 ## G. Rollback
 
