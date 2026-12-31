@@ -117,6 +117,7 @@ Image und scannt es mit Trivy.
 | Mitarbeit | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Entscheidung: PostgreSQL | [ADR 0001](ausgabenverwaltung/docs/adr/0001-postgresql.md) |
 | Entscheidung: Render | [ADR 0002](ausgabenverwaltung/docs/adr/0002-render.md) |
+| Architektur | [architektur.md](ausgabenverwaltung/docs/architektur.md) |
 
 ## Lizenz
 
