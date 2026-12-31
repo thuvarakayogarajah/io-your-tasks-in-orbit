@@ -1,0 +1,26 @@
+# Render service as code. The values match the running service, see
+# ausgabenverwaltung/DEPLOYMENT.md.
+services:
+  - type: web
+    name: devops-portfolio
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    rootDir: ausgabenverwaltung
+    # /health, not /ready: a database outage must not make a deploy fail.
+    healthCheckPath: /health
+    # Deploy only when CI is green.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: APP_VERSION
+        value: "1.0.0"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: GUNICORN_WORKERS
+        value: "1"
+      # Secret: the value is set in the Render dashboard, never in Git.
+      - key: DATABASE_URL
+        sync: false
