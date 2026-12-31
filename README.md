@@ -115,6 +115,8 @@ Image und scannt es mit Trivy.
 | Kubernetes | [k8s/README.md](ausgabenverwaltung/k8s/README.md) |
 | Terraform | [terraform/README.md](terraform/README.md) |
 | Mitarbeit | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Entscheidung: PostgreSQL | [ADR 0001](ausgabenverwaltung/docs/adr/0001-postgresql.md) |
+| Entscheidung: Render | [ADR 0002](ausgabenverwaltung/docs/adr/0002-render.md) |
 
 ## Lizenz
 
