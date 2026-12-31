@@ -27,6 +27,15 @@ docker compose up --build -d
 
 The `ausgabenverwaltung` target must be **UP**.
 
+## Metrics
+
+| Metric | Meaning |
+|---|---|
+| `flask_http_request_total` | number of requests, by method and status |
+| `flask_http_request_duration_seconds` | response time as a histogram, basis for p95 |
+| `expenses_info` | running app version |
+| `up` | 1 if Prometheus can reach the target, otherwise 0 |
+
 ## Reading the dashboard
 
 | Panel | Meaning | Investigate when |
