@@ -1,17 +1,8 @@
-# Model solution for the homework: the pipeline from ci.yml, extended with a
-# dedicated, blocking lint gate that also enforces formatting.
-#
-# Difference to ci.yml: the `lint` job runs BOTH `ruff check .` (linter) and
-# `ruff format --check .` (formatter). Either failure turns the job red, and
-# because `build` declares `needs: [lint, test]`, a red lint gate stops the
-# build. Combined with a branch protection rule on `main`, a pull request with
-# a lint or format violation can no longer be merged.
-#
-# Copy this file to the repository ROOT under .github/workflows/ci.yml
-#
-# On the unmodified template both checks are already green (`ruff check .` and
-# `ruff format --check .`), so the gate is added to clean code. It only turns
-# red once someone introduces a lint or format violation.
+# CI for the Ausgabenverwaltung, based on the CDS212 course template.
+# Runs on every pull request and on every push to main:
+#   lint  -> ruff check and ruff format
+#   test  -> pytest on Python 3.12 and 3.13, at least 80 % coverage
+#   build -> container image and Trivy scan, only if lint and test are green
 
 name: CI
 

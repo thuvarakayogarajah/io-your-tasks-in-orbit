@@ -15,7 +15,7 @@ services:
       # "db" is the DNS name of the database container on the compose network.
       DATABASE_URL: postgresql://expense-tracker:${POSTGRES_PASSWORD:-changeme}@db:5432/expense-tracker
       LOG_LEVEL: INFO
-      # Safe to run several workers here: Postgres holds the shared state.
+            # One worker: each worker keeps its own Prometheus counters.
       GUNICORN_WORKERS: 1
     depends_on:
       db:
