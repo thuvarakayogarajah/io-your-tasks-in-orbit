@@ -117,3 +117,4 @@ to `main`.
 
 - [Target is UP](docs/screenshots/week-09/target-up.png)
 - [Dashboard under load](docs/screenshots/week-09/dashboard.png)
+- [Trivy scan in CI](docs/screenshots/week-09/trivy-ci.png)
